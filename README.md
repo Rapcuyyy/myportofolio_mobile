@@ -43,7 +43,7 @@ flutter analyze
 
 ## Tugas 7
 
-### AI Closure
+### AI Disclosure
 
 Karena tugas dari ketentuan tugas 7 ini sudah terselesaikan lewat tutorial, jadi untuk mengubah beberapa kode pada tugas ini saya hanya mengandalkan hint yang telah diberikan pada berkas tugas 7. AI digunakan untuk membantu saya memahami lebih dalam tentang flutter. Pertanyaan reflektif tugas ini juga menggunakan AI untuk lebih memahami jawaban saya yang telah saya peroleh sedikit demi sedikit dari beberapa sumber seperti PPT 09 dan 10 PBP kelas F, dokumentasi Flutter, W3Schools, GeeksforGeeks, dan juga Medium.
 
@@ -180,7 +180,7 @@ Karena tugas dari ketentuan tugas 7 ini sudah terselesaikan lewat tutorial, jadi
 
 ## Tugas 8
 
-### AI Closure
+### AI Disclosure
 
 Pada tugas ini, AI digunakan untuk lebih memahami materi tentang Forms, dan inputs. AI juga digunakan untuk menyusun layouts yang redundant terutama pada bagian `Scaffold` di `education.dart`. Selebihnya saya masih bisa menyusun `education.dart` dengan mengikuti tutorail, seperti bagian Navigations, dan juga validasi input.
 
@@ -193,3 +193,23 @@ Pada tugas ini, AI digunakan untuk lebih memahami materi tentang Forms, dan inpu
 3. Formulir disusun vertikal agar label dan kolom input mudah diikuti. `Padding` memberi jarak dari tepi dan antarbagian, kemudian `SizedBox` memberi jarak tetap di antara kolom, seperti pada formulir pendidikan. Saat tinggi layar terbatas, seperti ketika papan ketik terbuka, maka `SingleChildScrollView` pada formulir pengalaman dan `ListView` pada formulir pendidikan memungkinkan pengguna menggulir untuk menjangkau kolom atau tombol yang tidak muat di layar.
 
 4. `GlobalKey<FormState>` menghubungkan kode dengan `Form` agar status formulir dapat diperiksa. Setiap `validator` memeriksa nilai kolom dan mengembalikan pesan kesalahan bila tidak valid. Saat tombol Simpan ditekan, `validate()` menjalankan validator pada kolom-kolom formulir, hasil `true` berarti formulir boleh diproses, sedangkan `false` membuat penyimpanan dihentikan dan pesan kesalahan ditampilkan. Contohnya, nama pengalaman yang kosong atau hanya berisi spasi ditolak. Pada formulir pendidikan, tahun seperti `abcd` juga ditolak meskipun kolomnya memakai `TextInputType.number`: jenis papan ketik hanya membantu memasukkan angka, bukan menjamin nilai yang dimasukkan valid. Contohnya dapat dilihat pada `experience_form.dart` dan `education_form.dart`.
+
+
+
+## Tugas 9
+
+### AI Disclosure
+
+Gemini AI digunakan sebagai pendamping untuk memahami konsep integrasi REST, autentikasi berbasis token, dan juga pengelolaan state menggunakan `Provider`. Implementasi fitur, keputusan desain, konfigurasi endpoint, dan verifikasi perilaku aplikasi tetap dilakukan dan diperiksa berdasarkan kode proyek serta hasil pengujian. Semua jawaban direview agar sesuai dengan implementasi yang benar-benar digunakan.
+
+### Pertanyaan Refleksi
+
+1. `@JsonSerializable(fieldRename: FieldRename.snake)` menjaga format JSON API tetap konsisten dengan nama properti Dart: misalnya `educationLevel` menjadi `education_level`, atau `startedAt` menjadi `started_at`. Model juga memberi bentuk data yang jelas dan bertipe, sehingga widget tidak perlu menyusun payload API sendiri. `@JsonKey(includeToJson: false)` mengecualikan data yang hanya dibaca dari server saat membuat JSON. Contohnya, `Experience.id` dan `starCount` tidak ikut dikirim saat membuat pengalaman baru. Tanpanya, `id` yang tidak sengaja dimasukkan ke `Map` mentah dapat terkirim dalam permintaan create dan berpotensi membuat data ditolak atau salah ditangani server. Model di `experience.dart` dan `education.dart` digunakan untuk membuat payload melalui `toJson()` di `api_client.dart`.
+
+2. `Future` dibuat di `initState()` agar satu pemuatan halaman memakai satu operasi jaringan yang sama. Jika pemanggilan API ditulis langsung di `build()`, setiap rebuild dapat memulai permintaan baru—misalnya saat state atau tampilan berubah—sehingga terjadi request berulang, indikator loading muncul lagi, atau hasil yang datang tidak konsisten. Karena itu, layar daftar menyimpan `Future` dan memberikannya ke `FutureBuilder` (`experience_list_screen.dart`, `education_list_screen.dart`). `ApiClient` melempar `ApiException` untuk respons non-2xx agar kegagalan tetap jelas: status HTTP dan body tersedia untuk ditangani atau ditampilkan. Mengembalikan `null` akan mengaburkan perbedaan antara kegagalan dan hasil kosong yang sah, serta dapat menyebabkan error baru saat pemanggil menganggap data tersedia.
+
+3. `SessionAuthentication` mengautentikasi permintaan menggunakan sesi browser—umumnya cookie—dan permintaan yang mengubah data perlu memperhatikan perlindungan CSRF. `TokenAuthentication` memakai token pada header `Authorization`, cocok untuk aplikasi mobile yang mengirim permintaan API tanpa mengandalkan sesi browser. `myportfolio_mobile` meminta token saat login, lalu mengirim `Authorization: Token <token>` pada operasi yang memerlukannya. Backend dapat mengaktifkan keduanya sekaligus: token melayani klien mobile, sementara session authentication tetap berguna untuk akses berbasis sesi, seperti DRF Browsable API. Kode login dan penyimpanan token ada di `login_screen.dart` dan `auth_state.dart`.
+
+4. Di `main.yaml`, job `build` memakai reusable workflow `very_good_workflows` untuk mengambil dependensi, menjalankan `build_runner` melalui `setup`, memeriksa format dengan `dart format`, menganalisis kode dengan `flutter analyze`, lalu menjalankan tes dan mengumpulkan coverage. Untuk konfigurasi proyek ini, pemeriksaan format dan analisis memakai direktori `lib` dan `test`; tes dijalankan lewat `very_good test`. Ambang coverage minimum disetel ke `0`, dan berkas `*.g.dart` dikecualikan dari laporan coverage. Job `build_apk` bergantung pada keberhasilan `build`, lalu mengambil dependensi dan membuat ulang kode hasil generator sebelum membangun APK release dan mengunggahnya sebagai artifact.
+
+   `*.g.dart` diabaikan Git melalui `.gitignore` karena berkas itu dihasilkan dari model, bukan sumber yang perlu dipelihara manual. Pengabaian tersebut hanya memengaruhi pelacakan Git: CI tetap membuatnya lewat `build_runner` sebelum analisis dan build, sehingga kode generator tersedia saat dibutuhkan.
